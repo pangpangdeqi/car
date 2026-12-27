@@ -48,7 +48,9 @@ void encoder_Init(void)
 	TIM_TimeBaseInitStructure.TIM_Period = 65536 - 1;		//ARR
 	TIM_TimeBaseInitStructure.TIM_Prescaler = 1 - 1;		//PSC
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;
-	TIM_TimeBaseInit(TIM4, &TIM_TimeBaseInitStructure);
+	TIM_TimeBaseStructInit(&TIM_TimeBaseInitStructure);   // 加这一句，或显式赋下一行
+  TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;
+
 	
 	/*初始化输入捕获单元*/
 	TIM_ICStructInit(&tim_ic);//初始化那些不用用到的参数，虽然没用但也不能悬空
@@ -78,7 +80,7 @@ int16_t Encoder_Get(uint8_t n)//强制转化为有符号类型
 	else if(n==2)
 	{
 		int16_t temp;
-	  temp=TIM_GetCounter(TIM3);
+	  temp=TIM_GetCounter(TIM4);
 	  TIM_SetCounter(TIM4,0);//读一次清一次
 	  return temp;//取CNT值
 	}

@@ -6,6 +6,7 @@ volatile uint32_t sys_ms,MPU_tick,Encoder_tick,OLED_tick,BT_tick,Encoder_tick;  
 void SysTick_1ms_Init(void)
 {
     SysTick_Config(SystemCoreClock / 1000);
+		NVIC_SetPriority(SysTick_IRQn,0);
 }
 
  //每 1ms 系统会自动跑进这个函数

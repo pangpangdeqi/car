@@ -78,7 +78,7 @@ int16_t Encoder_Get(uint8_t n)//强制转化为有符号类型
 	else if(n==2)
 	{
 		int16_t temp;
-	  temp=TIM_GetCounter(TIM3);
+	  temp=TIM_GetCounter(TIM4);
 	  TIM_SetCounter(TIM4,0);//读一次清一次
 	  return temp;//取CNT值
 	}

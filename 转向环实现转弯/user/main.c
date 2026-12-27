@@ -18,7 +18,6 @@
 extern volatile uint32_t sys_ms,MPU_tick,Encoder_tick,OLED_tick,BT_tick,Encoder_tick;
 
 
-/*MPU6050测试*/
 int16_t Ax,Ay,Az,Gx,Gy,Gz;
 uint8_t ID;
 uint32_t last_mpu_tick,dt_mpu;
@@ -49,6 +48,16 @@ pid_t speedpid={
 	
 	.outmax=20,
 	.outmin=-20,//角度20°就算倾斜很厉害了
+	
+};
+
+pid_t turnpid={
+	.kp=0,
+	.ki=0,
+	.kd=0,
+	
+	.outmax=50,
+	.outmin=-50,
 	
 };
 
@@ -166,7 +175,14 @@ int main(void)
 		  OLED_Printf(50,32,OLED_6X8,"%+05.2f",speedpid.target);
 		  OLED_Printf(50,40,OLED_6X8,"%+05.2f",ave_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
 			OLED_Printf(50,64,OLED_6X8,"%+05.2f",speedpid.out);
-		
+		  OLED_Printf(88,0,OLED_6X8,"turn");
+		  OLED_Printf(88,8,OLED_6X8,"%05.2f",turnpid.kp);
+		  OLED_Printf(88,16,OLED_6X8,"%05.2f",turnpid.ki);
+		  OLED_Printf(88,24,OLED_6X8,"%05.2f",turnpid.kd);
+		  OLED_Printf(88,32,OLED_6X8,"%+05.2f",turnpid.target);
+		  OLED_Printf(88,40,OLED_6X8,"%+05.2f",dif_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
+			OLED_Printf(88,64,OLED_6X8,"%+05.2f",turnpid.out);
+			
 		  OLED_Update();
 			OLED_tick-=100;
 		}
@@ -216,6 +232,18 @@ int main(void)
 		          {
 			           speedpid.kd=atof(Value);
 		          }
+						 else if(strcmp(Name,"turnKp")==0)
+		          {
+			           turnpid.kp=atof(Value);
+		          }
+		         else if(strcmp(Name,"turnKi")==0)
+		          {
+			           turnpid.ki=atof(Value);
+		          }
+		         else if(strcmp(Name,"turnKd")==0)
+		          {
+			           turnpid.kd=atof(Value);
+		          }
 	         }
 	         else if (strcmp(Tag, "joystick") == 0)
 	         {
@@ -225,12 +253,12 @@ int main(void)
 						 int8_t RV=atoi(strtok(NULL,","));
 						 
 						 speedpid.target=LV/25.0;//LV范围是-100~100，速度要缩放一下，不然太快了
-						 dif_PWM=RH/2;
+						 turnpid.target=RH/25.0;
 	         }
 	
 	         BT_RxFlag = 0;
          }
-			 BT_Printf("[plot,%f,%f]",speedpid.target,ave_speed);
+			 BT_Printf("[plot,%f,%f]",turnpid.target,dif_speed);
 		}
 		if(Encoder_tick>=50)//>10ms,但读取间隔不宜太大，会造成编码器测数据不准确
 		{
@@ -247,7 +275,13 @@ int main(void)
 				speedpid.actual=ave_speed;
 				pid_update(&speedpid);
 				anglepid.target=speedpid.out;
+			
+			  turnpid.actual=dif_speed;
+				pid_update(&turnpid);
+			  dif_PWM=turnpid.out;
+				
 			}
+			
 		}
 //		Delay_s(1);
 	}
