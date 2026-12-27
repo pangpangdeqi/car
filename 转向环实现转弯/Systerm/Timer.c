@@ -18,5 +18,4 @@ void SysTick_Handler(void)
 	Encoder_tick++;
   OLED_tick++;  
 	BT_tick++;
-	Encoder_tick++;
 }

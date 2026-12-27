@@ -104,13 +104,13 @@ int main(void)
 			last_mpu_tick=sys_ms;
 			
 		  MPU6050_get_data(&Ax,&Ay,&Az,&Gx,&Gy,&Gz);
-			MPU_tick-=10;
+			MPU_tick=0;
 			
 			Gy-=16;
 			
 			angleACC=-atan2(Ax,Az)/3.14159*180;
 		
-		  angleGyro=angle+Gy/32768.0*2000*dt_mpu*0.01;//°/s*s
+		  angleGyro=angle+Gy/32768.0*2000*dt_mpu*0.001;//°/s*s
 			
 			float Alpha=0.01;
 			angle=Alpha*angleACC+(1-Alpha)*angleGyro;
@@ -123,7 +123,7 @@ int main(void)
 			{
 				anglepid.actual=angle;
 				pid_update(&anglepid);
-				anglepid.out=ave_PWM;//pid输出作用于平均pwm
+				ave_PWM=anglepid.out;//pid输出作用于平均pwm
 				
 				L_PWM=ave_PWM+dif_PWM/2;
 				R_PWM=ave_PWM-dif_PWM/2;
@@ -159,31 +159,20 @@ int main(void)
 		
 		if(OLED_tick>=100)
 		{
-			OLED_Clear();//防止留尾巴的现象
 			
-		  OLED_Printf(0,0,OLED_6X8,"angle");
-		  OLED_Printf(0,8,OLED_6X8,"p:%05.2f",anglepid.kp);
-		  OLED_Printf(0,16,OLED_6X8,"i:%05.2f",anglepid.ki);
-		  OLED_Printf(0,24,OLED_6X8,"d:%05.2f",anglepid.kd);
-		  OLED_Printf(0,32,OLED_6X8,"t:%+05.2f",anglepid.target);
-		  OLED_Printf(0,40,OLED_6X8,"a:%+05.2f",angle);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
-			OLED_Printf(0,64,OLED_6X8,"o:%+05.2f",anglepid.out);
-			OLED_Printf(50,0,OLED_6X8,"speed");
-		  OLED_Printf(50,8,OLED_6X8,"%05.2f",speedpid.kp);
-		  OLED_Printf(50,16,OLED_6X8,"%05.2f",speedpid.ki);
-		  OLED_Printf(50,24,OLED_6X8,"%05.2f",speedpid.kd);
-		  OLED_Printf(50,32,OLED_6X8,"%+05.2f",speedpid.target);
-		  OLED_Printf(50,40,OLED_6X8,"%+05.2f",ave_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
-			OLED_Printf(50,64,OLED_6X8,"%+05.2f",speedpid.out);
-		  OLED_Printf(88,0,OLED_6X8,"turn");
-		  OLED_Printf(88,8,OLED_6X8,"%05.2f",turnpid.kp);
-		  OLED_Printf(88,16,OLED_6X8,"%05.2f",turnpid.ki);
-		  OLED_Printf(88,24,OLED_6X8,"%05.2f",turnpid.kd);
-		  OLED_Printf(88,32,OLED_6X8,"%+05.2f",turnpid.target);
-		  OLED_Printf(88,40,OLED_6X8,"%+05.2f",dif_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
-			OLED_Printf(88,64,OLED_6X8,"%+05.2f",turnpid.out);
+		  OLED_Printf(0,0,OLED_6X8,"t:%+05.2f",anglepid.target);
+		  OLED_Printf(0,8,OLED_6X8,"a:%+05.2f",angle);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
+			OLED_Printf(0,16,OLED_6X8,"o:%+05.2f",anglepid.out);
 			
-		  OLED_Update();
+		  OLED_Printf(50,0,OLED_6X8,"%+05.2f",speedpid.target);
+		  OLED_Printf(50,8,OLED_6X8,"%+05.2f",ave_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
+			OLED_Printf(50,16,OLED_6X8,"%+05.2f",speedpid.out);
+		 
+		  OLED_Printf(88,0,OLED_6X8,"%+05.2f",turnpid.target);
+		  OLED_Printf(88,8,OLED_6X8,"%+05.2f",dif_speed);//angle.actual只有Runflag==1才刷新，而angle每次进入程序都会刷新
+			OLED_Printf(88,16,OLED_6X8,"%+05.2f",turnpid.out);
+			
+		  OLED_UpdateArea(0,0,128,24);
 			OLED_tick-=100;
 		}
 		
